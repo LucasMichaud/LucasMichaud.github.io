@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.env*
+qa/tmp/
+*.zip
+legacy/
+
+Fluocas.html
+Fluocas-Accueil.png
+Fluocas-Start/
+DEMARRAGE.md
+AGENTS.md
+CubicRoot.html
+glb/
+public/glb/
+*.tsbuildinfo
+next-env.d.ts
