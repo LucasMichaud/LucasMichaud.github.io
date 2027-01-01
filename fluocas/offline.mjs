@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync('public/'+p,'utf8')
 function data(p){return fs.readFileSync('public/'+p).toString('base64')}
 const bundle=(dir,ext)=>Object.fromEntries(fs.readdirSync('public/'+dir).filter(f=>f.endsWith(ext)).map(f=>[f,data(dir+'/'+f)]))
 const join=p=>read(p).replace(/^import .*$/gm,'').replaceAll('export function','function').replaceAll('export const','const')
-const start=join('start.js').replace("(await import('./dish.js')).renderer()","renderer()").replace("'/posters/'+code(i)+'.png'","'data:image/png;base64,'+posters[code(i)+'.png']").replace(/const r=await fetch[^]*?if\(latest!==token\)return/,"const bytes=Uint8Array.from(atob(models[code(i)+'.glb']),c=>c.charCodeAt(0)).buffer;")
+const start=join('start.js').replace("import('./primality.js').then(m=>m.mountPrimality(el('primality')))","mountPrimality(el('primality'))").replace("(await import('./dish.js')).renderer()","renderer()").replace("'/posters/'+code(i)+'.png'","'data:image/png;base64,'+posters[code(i)+'.png']").replace(/const r=await fetch[^]*?if\(latest!==token\)return/,"const bytes=Uint8Array.from(atob(models[code(i)+'.glb']),c=>c.charCodeAt(0)).buffer;")
 const icon="data:image/png;base64,"+data("assets/Wali.png")
 const pages=Object.fromEntries(routes.map(r=>[r,page(r).replace('/assets/Wali.png',icon).replaceAll('href="/','href="#/')]))
 const html=`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="${icon}"><title>Fluocas · Lucas Michaud</title><style>${read('fluocas.css')}</style><body><div id="root"></div><script>
@@ -20,6 +20,8 @@ window.onhashchange=()=>{window.scrollTo(0,0);location.reload()}
 ${join('content.mjs')}
 ${join('art.js')}
 ${join('dish.js')}
+${join('challenge.mjs')}
+${join('primality.js').replace('export async function','async function')}
 ${start}
 </script></body></html>`
 fs.writeFileSync('Fluocas.html',html)

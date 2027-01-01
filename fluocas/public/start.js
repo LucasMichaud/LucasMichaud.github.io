@@ -7,22 +7,7 @@ function buttons(id,fn){
  set.forEach((b,i)=>b.onclick=()=>{set.forEach(v=>v.setAttribute('aria-pressed',v===b));fn(i,b)})
 }
 if(el('filters'))buttons('filters',(i,b)=>document.querySelectorAll('[data-cat]').forEach(a=>a.hidden=i>0&&a.dataset.cat!==b.textContent))
-if(el('km')){
- let total=0
- const fmt=m=>(m/1000).toLocaleString('fr-FR')
- function render(){
- document.querySelector('progress').value=total
- el('score').textContent=fmt(total)+' / 2 km'
- el('status').textContent=total>=2000?'100 % · Objectif atteint !':Math.floor(total/20)+' % · Encore '+fmt(2000-total)+' km'
- document.querySelector('form').hidden=total>=2000
- }
- const out=document.querySelector('output')
- document.querySelector('form').onsubmit=e=>{
- e.preventDefault();const n=addDistance(total,el('km').value.trim())
- if(n===null){out.textContent='Saisis une distance positive, au mètre près.';return}
- total=n;render();out.textContent='Séance ajoutée.'}
- el('restart').onclick=()=>{total=0;el('km').value='1';out.textContent='';render()}
-}
+if(el('primality'))import('./primality.js').then(m=>m.mountPrimality(el('primality')))
 if(el('view')){
  let show,latest=0
  try{show=(await import('./dish.js')).renderer()}catch{}
