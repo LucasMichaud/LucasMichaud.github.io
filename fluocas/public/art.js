@@ -5,6 +5,7 @@ export function illustrate(canvas){
  let hover=0,live=false,raf,angle=0
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  function frame(t){
+ if(!canvas.isConnected)return
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
  const dpr=Math.min(devicePixelRatio,2)

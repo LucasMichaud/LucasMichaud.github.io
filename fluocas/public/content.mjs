@@ -10,7 +10,7 @@ const assets=["assets/682ff42fdd3f1c9924909aa18dce8a42.png","assets/d8255d5a4e1d
 export const asset=i=>'/'+assets[i-7]
 export const dishes=['Quiche','Riz et légumes au sésame','Salade et soja','Soupe verte','Croquettes et pommes de terre','Raviolis','Tempeh, riz et légumes','Salade et tofu','Soupe rouge','Gnocchis et légumes']
 export const code=i=>(i<5?'A':'B')+(1+i%5)
-export const routes=['/','/portfolio',...projects.map(p=>'/portfolio/'+p[0]),'/cubic-root','/cubic-root/menu','/cubic-root/cooking','/primality']
+export const routes=['/','/portfolio',...projects.map(p=>'/portfolio/'+p[0]),'/cubic-root','/cubic-root/menu','/cubic-root/cooking','/primality','/primality/challenges','/primality/history']
 export function addDistance(m,km){
  if(!/^\d+(?:[.,]\d{1,3})?$/.test(km))return null
  const v=Math.round(Number(km.replace(',','.'))*1000)
