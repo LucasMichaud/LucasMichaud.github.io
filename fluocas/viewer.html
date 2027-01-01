@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cubic Root • Atelier 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e1d;color:#faf8f3;font:16px system-ui;--accent:#69f7c4}main{max-width:1180px;margin:auto;padding:3vw}header,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:750;font-size:23px;border-bottom:1px solid #253044;padding-bottom:18px}small,b{font:600 12px monospace;letter-spacing:1.6px;color:var(--accent)}section{display:grid;grid-template-columns:270px 1fr;gap:24px;padding-top:24px}button{background:#151e30;border:1px solid transparent;color:inherit;padding:12px;border-radius:12px;cursor:pointer;font:inherit}button:hover{background:#26334d}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#172a32}nav button{display:block;width:100%;margin:7px 0;text-align:left;font-size:14px}nav b{margin-right:10px}article{text-align:center;background:radial-gradient(ellipse,#24374a,#101829 66%);border-radius:24px;padding:24px 12px;min-width:0}canvas{width:100%;height:min(49vh,490px);touch-action:none;cursor:grab}h1{margin:6px;font-size:clamp(23px,3vw,38px);letter-spacing:-.04em}.tools{justify-content:center;flex-wrap:wrap;font-size:14px}footer{margin-top:16px;color:#a6b3ca;font-size:13px}p{font-size:13px;color:#abbdd6} @media(max-width:740px){section{display:flex;flex-direction:column-reverse;gap:8px;padding-top:12px}nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}nav button{margin:0;font-size:12px;padding:9px}canvas{height:34vh}button{padding:9px}header{font-size:18px}}
+</style><main><header><span><span style="color:var(--accent)">⬡</span> Cubic Root</span><small>ATELIER 3D</small></header>
+<section><nav id="list"></nav><article><small id="ref"></small><h1 id="label"></h1><canvas id="view"></canvas><div class="tools"><button id="prev" aria-label="Précédent">←</button><button id="play">Rotation</button><button id="split">Écarter les parts</button><button id="reset">Recentrer</button><button id="next" aria-label="Suivant">→</button></div><p>Glisse pour tourner · Molette ou curseur pour zoomer</p><input aria-label="Zoom" id="zoom" style="accent-color:var(--accent)" type="range" min="60" max="190" value="100"></article></section><footer>Collection de recettes <span>10 plats · 2 menus</span></footer></main>
+<script>
+/*MODELS*/
+const el=id=>document.getElementById(id),canvas=el('view'),gl=canvas.getContext('webgl',{antialias:true})
+if(!gl){el('label').textContent='WebGL indisponible sur cet appareil';throw Error('WebGL')}
+const names=['Quiche','Riz et légumes au sésame','Salade et soja','Soupe verte','Croquettes et pommes de terre','Raviolis','Tempeh, riz et légumes','Salade et tofu','Soupe rouge','Gnocchis et légumes']
+let program=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+shader(gl.VERTEX_SHADER,`attribute vec3 p,n,col;attribute vec2 offset;uniform vec4 rot;uniform vec3 scale;uniform float center;varying vec3 color;
+vec3 turn(vec3 v){float z=v.z*rot.x+v.x*rot.y;return vec3(v.x*rot.x-v.z*rot.y,v.y*rot.z-z*rot.w,v.y*rot.w+z*rot.z);}
+void main(){vec3 v=turn(p+vec3(offset.x*scale.z,-center,offset.y*scale.z));gl_Position=vec4(v.xy*scale.xy,-v.z*.28,1.);
+vec3 N=turn(n);float light=.65+.41*max(0.,dot(N,normalize(vec3(-.5,.85,.55))))+.09*N.y; color=col*light;}`)
+shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}`)
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+;['p','n','col','offset'].forEach((a,i)=>{let l=gl.getAttribLocation(program,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,i===3?2:3,gl.FLOAT,false,44,i*12)})
+let U=k=>gl.getUniformLocation(program,k),idx=0,yaw=0,pitch=.73,count=0,spin=false,gap=0,target=0,drag,last=0,frame
+function draw(t){
+ frame=0;let dt=Math.min(.05,(t-last)/1000);last=t;if(spin)yaw+=dt*.42;gap+=(target-gap)*Math.min(1,dt*10)
+ let r=Math.min(devicePixelRatio,2),w=Math.round(canvas.clientWidth*r),h=Math.round(canvas.clientHeight*r)
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ let s=Math.min(w,h)*el('zoom').value*.0087
+ gl.uniform4f(U('rot'),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform3f(U('scale'),s/w,s/h,gap);gl.uniform1f(U('center'),[1,2,3,6,7,8].includes(idx)?.52:.225)
+ gl.drawArrays(gl.TRIANGLES,0,count)
+ if(spin||Math.abs(gap-target)>.0001)update()
+}
+function update(){if(!frame)frame=requestAnimationFrame(draw)}
+function reset(){yaw=0;pitch=.73;el('zoom').value=100;gap=target=0;el('split').textContent='Écarter les parts';update()}
+function select(i){
+ idx=(i+10)%10;let id=ids[idx],arr=[]
+ for(let [k,d] of Object.entries(dish(id))){
+ let [name,c]=k.split('_'),rgb=c.match(/../g).map(x=>parseInt(x,16)/255),a=(Number(name.slice(4))-1)*Math.PI/3
+ let move=name.startsWith('Part')?[Math.cos(a),Math.sin(a)]:[0,0]
+ for(let j=0;j<d.length;j+=6)arr.push(...d.slice(j,j+6),...rgb,...move)}
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);count=arr.length/11
+ el('label').textContent=names[idx];el('ref').textContent='MENU '+id[0]+'   /   0'+id[1];el('split').hidden=idx!==0;document.body.style.setProperty('--accent',idx<5?'#69f7c4':'#c3abff')
+ Array.from(el('list').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===idx));reset()
+}
+ids.forEach((id,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+id+'</b>'+names[i];b.onclick=()=>select(i);el('list').append(b)})
+el('play').onclick=()=>{spin=!spin;el('play').textContent=spin?'Pause':'Rotation';update()}
+el('split').onclick=()=>{target=target?0:.22;el('split').textContent=target?'Rassembler':'Écarter les parts';update()}
+el('next').onclick=()=>select(idx+1);el('prev').onclick=()=>select(idx-1);el('reset').onclick=reset
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];if(spin)el('play').click()}
+canvas.onpointermove=e=>{if(drag){yaw+=(drag[0]-e.clientX)*.012;pitch=Math.max(-1.5,Math.min(1.57,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];update()}}
+canvas.onlostpointercapture=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();el('zoom').value=Number(el('zoom').value)-e.deltaY*.09;update()};el('zoom').oninput=update;window.onresize=update;select(0)
+</script></html>
