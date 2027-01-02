@@ -16,3 +16,15 @@ export function addDistance(m,km){
  const v=Math.round(Number(km.replace(',','.'))*1000)
  return v>0&&Number.isSafeInteger(m+v)?m+v:null
 }
+export const ingredients={
+ A1:['Pâte brisée','Œufs','Crème','Fromage râpé','Poivre'],
+ A2:['Riz','Graines de sésame','Brocoli','Carotte','Courgette','Émincé végétal'],
+ A3:['Salade verte','Protéines de soja texturées','Bouillon de légumes','Vinaigrette'],
+ A4:['Courgette','Brocoli','Pomme de terre','Oignon','Bouillon de légumes'],
+ A5:['Croquettes végétales','Pommes de terre','Huile','Paprika'],
+ B1:['Raviolis aux légumes','Huile d’olive','Basilic'],
+ B2:['Riz','Tempeh','Brocoli','Carotte','Poivron rouge'],
+ B3:['Salade verte','Tofu','Sauce soja','Huile de sésame'],
+ B4:['Tomates','Poivron rouge','Oignon','Basilic','Bouillon de légumes'],
+ B5:['Gnocchis','Courgette','Poivron rouge','Carotte','Huile d’olive']
+}

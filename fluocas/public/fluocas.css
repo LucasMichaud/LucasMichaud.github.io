@@ -31,3 +31,12 @@
 @media(max-width:740px){.dash{display:block}.stats{grid-template-columns:1fr 1fr}#primality .fields{grid-template-columns:1fr}.subnav button{margin-left:0}.subnav a,.subnav button{flex-grow:1;text-align:center}.sheet .line{font-size:13px}.meter{height:170px;width:170px;margin:16px auto}.entry input{font-size:16px}}
 .starter{position:relative;padding-right:34%!important}.starter .art{position:absolute;right:1%;width:32%;top:8%;height:84%}
 @media(max-width:740px){.starter{padding-right:18px!important}.starter .art{display:none}.primality main{padding-top:22px}.primality h1{margin-bottom:10px}.primality .subnav{margin:12px 0;padding-bottom:12px}.runs{margin:12px 0}}
+.ingredients{margin:16px auto 0;padding:16px;text-align:left;border:1px solid #ffffff1a;border-radius:16px;background:#080b1266}
+.ingredients h3{margin:0;font-size:17px}.ingredients button{font-size:13px;padding:8px 12px}
+.ingredients ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:12px 0}
+.ingredients li{border-radius:8px;background:#53f4b013;color:#b5f9df;padding:5px 10px;font-size:14px;overflow-wrap:anywhere;max-width:100%}
+.ingredients small{color:#afb6c7;text-transform:none;letter-spacing:0;font:13px system-ui}
+.ingredients form{margin:10px 0}.ingredients textarea{display:block;width:100%;margin:10px 0;color:inherit;background:#101622;border:1px solid #536474;border-radius:8px;font:inherit;padding:10px;resize:vertical}
+.ingredients output{display:block}.stage,.ingredients{min-width:0}
+.delete-run{color:#ffacac;background:#ff525211;border-color:#ff88884d}.delete-run:hover{border-color:#ff8888}
+@media(min-width:761px){.kitchen>div:first-child{align-self:start}.stage canvas,#fallback{height:310px}}

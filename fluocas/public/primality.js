@@ -160,6 +160,7 @@ export async function mountPrimality(root){
  const {config:c,s}=r
  html+=historyPage?`<section class="sheet"><small>Terminé le ${dateLabel(s.ended)}</small><h2>${safe(c.name)}</h2><p>${desc(c)}</p><p>Dernier niveau validé : ${s.completed?s.n-1:'aucun'} · Objectif manqué au niveau ${s.n} : ${num(s.amount)} / ${num(s.target)} ${c.unit}</p><button class="solid" data-do="retry">Recommencer</button></section>${journal(r,all)}`:dashboard(r,all)
  }
+ if(r)html+='<button type="button" class="delete-run" data-do="remove">Supprimer le défi</button>'
  root.innerHTML=html+saveTools()
  const canvas=q('.starter canvas')
  if(canvas)illustrate(canvas)
@@ -194,6 +195,15 @@ export async function mountPrimality(root){
  case 'new':editor();break
  case 'cancel':render();break
  case 'quick':await create(defaults());break
+ case 'remove':{
+ const target=runs.find(x=>x.id===selected)
+ if(!target)break
+ const message='Supprimer définitivement « '+target.config.name+' » du '+dateLabel(target.config.start)+' et ses '+target.logs.length+' séance(s) ? Les autres tentatives seront conservées.'
+ if(!confirm(message))break
+ await save(runs.filter(x=>x.id!==target.id),null,'Défi supprimé.')
+ q('#feedback').scrollIntoView({block:'nearest'})
+ break
+ }
  case 'retry':{
  const c=runs.find(x=>x.id===selected).config
  editor({...c,start:dayAt(Date.now(),c.zone)},true);break}

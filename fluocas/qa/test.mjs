@@ -24,3 +24,8 @@ dishes.forEach((name,i)=>test(name,()=>{
  if(!i)assert.equal(g.meshes.filter(m=>m.name.startsWith('Part')).length,6)
  assert(fs.statSync('public/posters/'+code(i)+'.png').size>10000)
 }))
+test('une liste indicative par plat',async()=>{
+ const {ingredients}=await import('../public/content.mjs')
+ assert.equal(Object.keys(ingredients).length,10)
+ dishes.forEach((_,i)=>assert.ok(ingredients[code(i)]?.length))
+})
