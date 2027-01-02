@@ -1,5 +1,5 @@
 import {illustrate} from './art.js'
-import {code,dishes,addDistance} from './content.mjs'
+import {code,dishes,ingredients} from './content.mjs'
 const el=id=>document.getElementById(id)
 document.querySelectorAll('[data-art]').forEach(illustrate)
 function buttons(id,fn){
@@ -12,7 +12,40 @@ if(el('view')){
  let show,latest=0
  try{show=(await import('./dish.js')).renderer()}catch{}
  const choice=Array.from(el('dishes').children)
+ const form=el('edit-ingredients'),items=el('ingredient-list'),lines=el('lines')
+ const drafts=new Map()
+ let active
+ function display(id){
+  if(active&&!form.hidden)drafts.set(active,lines.value)
+  active=id
+  const key='fluocas-ingredients-'+id
+  let stored
+  try{stored=localStorage.getItem(key)}catch{}
+  const values=stored?.trim()?stored.split('\n'):ingredients[id]
+  items.replaceChildren(...values.map(value=>{
+    const li=document.createElement('li')
+    li.textContent=value
+    return li
+  }))
+  const editing=drafts.has(id)
+  form.hidden=!editing
+  items.hidden=el('edit-list').hidden=editing
+  el('source').textContent=editing?'Brouillon':stored?'Liste personnelle · Ce navigateur':'Proposition à adapter à ta recette'
+  lines.value=drafts.get(id)??values.join('\n')
+  form.querySelector('output').textContent=''
+  el('edit-list').onclick=()=>{drafts.set(id,lines.value);display(id);lines.focus()}
+  function close(){form.hidden=true;drafts.delete(id);display(id);el('edit-list').focus()}
+  el('cancel-edit').onclick=close
+  form.onsubmit=e=>{
+   e.preventDefault()
+   const value=lines.value.split('\n').map(s=>s.trim()).filter(Boolean).join('\n')
+   if(!value){form.querySelector('output').textContent='Ajoute au moins un ingrédient.';return}
+   try{localStorage.setItem(key,value)}catch{form.querySelector('output').textContent='Enregistrement local impossible. Vérifie les autorisations du navigateur.';return}
+   close()
+  }
+ }
  async function select(i){
+ display(code(i))
  const token=++latest
  choice.forEach((b,j)=>{b.hidden=Math.floor(i/5)!==Math.floor(j/5);b.setAttribute('aria-pressed',j===i)})
  el('label').textContent=dishes[i]
